@@ -326,6 +326,4 @@ docker run -p 8000:8000 --env-file .env it-support-copilot
 
 ---
 
-## 📄 License
 
-Distributed under the **MIT License**. See `LICENSE` for details.
