@@ -1,8 +1,10 @@
+import os
 from functools import lru_cache
 from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = Path(__file__).resolve().parents[2]
+IS_VERCEL = bool(os.getenv("VERCEL"))
 
 class Settings(BaseSettings):
     app_name: str = "Enterprise IT Support Agentic RAG Copilot"
@@ -19,9 +21,10 @@ class Settings(BaseSettings):
     top_k: int = 4
     max_retries: int = 1
     admin_api_key: str = "change-me"
-    audit_db_path: str = str(BASE_DIR / "data" / "audit.db")
-    upload_dir: str = str(BASE_DIR / "uploads")
+    audit_db_path: str = str(Path("/tmp/audit.db") if IS_VERCEL else (BASE_DIR / "data" / "audit.db"))
+    upload_dir: str = str(Path("/tmp/uploads") if IS_VERCEL else (BASE_DIR / "uploads"))
     sample_kb_dir: str = str(BASE_DIR / "data" / "sample_kb")
+    agentic_rag_demo_url: str = ""
 
     model_config = SettingsConfigDict(env_file=str(BASE_DIR / ".env"), extra="ignore")
 
@@ -31,3 +34,4 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+

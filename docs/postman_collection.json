@@ -1,0 +1,132 @@
+{
+  "info": {
+    "name": "Enterprise IT Support Agentic RAG Copilot API",
+    "_postman_id": "74a3f81e-9271-4822-b9e1-agentic-rag-api-v1",
+    "description": "Interactive API Collection for the Enterprise IT Support Agentic RAG Copilot, featuring LangGraph state machine execution, Pinecone vector retrieval, Tavily web search fallback, and document ingestion.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "adminKey",
+      "value": "admin123",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "health"
+          ]
+        },
+        "description": "Liveness and readiness health probe returning service name and status."
+      },
+      "response": []
+    },
+    {
+      "name": "2. Chat - Internal KB Query (Private)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"How do I connect to the company VPN?\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/chat",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "chat"
+          ]
+        },
+        "description": "Executes an Agentic query that resolves against the private Pinecone knowledge base."
+      },
+      "response": []
+    },
+    {
+      "name": "3. Chat - External Web Search Fallback",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"What is the latest Microsoft Teams outage guidance?\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/chat",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "chat"
+          ]
+        },
+        "description": "Executes a query where internal KB confidence is weak, automatically triggering Tavily live web search."
+      },
+      "response": []
+    },
+    {
+      "name": "4. Ingest Document (PDF/DOCX/MD/TXT)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Admin-Key",
+            "value": "{{adminKey}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "data/sample_kb/company_it_handbook.md"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/ingest",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "ingest"
+          ]
+        },
+        "description": "Uploads and chunks enterprise documentation into Pinecone vectorstore."
+      },
+      "response": []
+    }
+  ]
+}

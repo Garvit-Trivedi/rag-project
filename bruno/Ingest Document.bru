@@ -1,0 +1,19 @@
+meta {
+  name: Ingest Document
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/ingest
+  body: multipartForm
+  auth: none
+}
+
+headers {
+  X-Admin-Key: {{adminKey}}
+}
+
+body:multipart-form {
+  file: @file(data/sample_kb/company_it_handbook.md)
+}

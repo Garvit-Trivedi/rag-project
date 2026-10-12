@@ -1,0 +1,17 @@
+meta {
+  name: Chat - Internal KB Query
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/chat
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "question": "How do I connect to the company VPN?"
+  }
+}

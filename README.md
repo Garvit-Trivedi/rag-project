@@ -270,9 +270,26 @@ Open your browser to:
 
 ---
 
-## 📡 API Reference
+## 📡 Interactive API Documentation & Testing
 
-### 1. Chat with Copilot
+This project provides **contract-driven OpenAPI 3.1 specifications** and includes **modern Postman alternatives** built directly into the codebase:
+
+> 📖 **Full Guide & Resume Templates:** For cloud deployment tutorials (Render, Hugging Face Spaces) and resume bullet points, see **[DEPLOYMENT_AND_API_DOCS.md](DEPLOYMENT_AND_API_DOCS.md)**.
+
+### 🌟 4 Ways to Test & Inspect the API
+
+| Method | Type | URL / Path | Why Use It |
+| :--- | :--- | :--- | :--- |
+| **Scalar API Reference** | In-Browser Interactive Client | [`/scalar`](http://127.0.0.1:8000/scalar) | Modern Postman alternative! Live interactive requests + code snippets in Python, cURL, JS, Go. |
+| **Bruno Collections** | Git-Native API Client | [`/bruno`](bruno/) | Open-source Postman alternative. Request files (`.bru`) are stored directly in Git for version-controlled testing. |
+| **Swagger UI** | OpenAPI 3.1 Explorer | [`/docs`](http://127.0.0.1:8000/docs) | Standard enterprise REST API tester auto-generated from Pydantic schemas. |
+| **Postman Collection** | Exported JSON File | [`docs/postman_collection.json`](docs/postman_collection.json) | Importable into Postman, Insomnia, or [Hoppscotch](https://hoppscotch.io) with 1 click. |
+
+---
+
+### Core Endpoints
+
+#### 1. Chat with Copilot
 ```bash
 POST /api/chat
 Content-Type: application/json
@@ -282,10 +299,9 @@ Content-Type: application/json
 }
 ```
 
-**Response:**
+**Response (OpenAPI 3.1 Typed Schema):**
 ```json
 {
-  "question": "How do I connect to the company VPN?",
   "answer": "1. Install NovaSecure VPN from the Software Portal...\n2. Sign in with your company email...",
   "source_used": "private_kb",
   "citations": [
@@ -296,34 +312,53 @@ Content-Type: application/json
     "Private KB retrieval -> 4 chunks",
     "KB evidence grade -> GOOD",
     "Answer generation -> PRIVATE_KB"
-  ]
+  ],
+  "rewritten_query": "How do I connect to the company VPN?"
 }
 ```
 
-### 2. Ingest New Document
+#### 2. Ingest New Enterprise Document
 ```bash
 POST /api/ingest
 Header: X-Admin-Key: <ADMIN_API_KEY>
-Form-Data: file=@your_document.pdf
+Form-Data: file=@company_it_handbook.md
 ```
 
-### 3. Health Check
+#### 3. Health & Liveness Probe
 ```bash
-GET /health
+GET /api/health
 ```
 
 ---
 
-## 🐳 Running with Docker (Optional)
+## 🐳 Cloud & Container Deployment
 
+### 1. Docker Compose (1-Command Local or VPS Deploy)
 ```bash
-# Build the Docker image
-docker build -t it-support-copilot .
+# Build and run containerized stack in background
+docker compose up --build -d
 
-# Run the container
-docker run -p 8000:8000 --env-file .env it-support-copilot
+# View container logs
+docker compose logs -f
+
+# Verify service health
+curl http://localhost:8000/api/health
 ```
 
+### 2. Render.com (1-Click Free Cloud Web Service)
+This repository includes a turnkey **`render.yaml`** blueprint:
+1. Push this repository to GitHub.
+2. Sign in to [Render.com](https://render.com) and click **New +** → **Web Service** → Connect your repository.
+3. Render automatically detects `Dockerfile` and `render.yaml`.
+4. Enter your `GROQ_API_KEY`, `PINECONE_API_KEY`, and `TAVILY_API_KEY` under Environment Variables.
+5. Click **Deploy** to receive your live HTTPS public URL (`https://<your-app>.onrender.com`).
+
+### 3. Hugging Face Spaces (100% Free AI Hosting)
+1. Create a new Space on [Hugging Face Spaces](https://huggingface.co/spaces) (SDK: **Docker** → Blank).
+2. Set repository secrets for `GROQ_API_KEY`, `PINECONE_API_KEY`, and `TAVILY_API_KEY`.
+3. Push this repo to your Hugging Face Space Git remote for instant deployment.
+
 ---
+
 
 

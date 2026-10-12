@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "Enterprise IT Support Copilot API",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  agentic-rag-copilot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: agentic-rag-copilot
+    restart: unless-stopped
+    ports:
+      - "8000:8080"
+    environment:
+      - PORT=8080
+      - APP_NAME=Enterprise IT Support Agentic RAG Copilot
+      - LLM_PROVIDER=${LLM_PROVIDER:-groq}
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - GROQ_MODEL=${GROQ_MODEL:-openai/gpt-oss-20b}
+      - PINECONE_API_KEY=${PINECONE_API_KEY}
+      - PINECONE_INDEX_NAME=${PINECONE_INDEX_NAME:-enterprise-it-kb}
+      - PINECONE_CLOUD=${PINECONE_CLOUD:-aws}
+      - PINECONE_REGION=${PINECONE_REGION:-us-east-1}
+      - PINECONE_NAMESPACE=${PINECONE_NAMESPACE:-default}
+      - EMBEDDING_MODEL=${EMBEDDING_MODEL:-all-minilm-l6-v2}
+      - TAVILY_API_KEY=${TAVILY_API_KEY}
+      - ADMIN_API_KEY=${ADMIN_API_KEY:-admin123}
+      - UPLOAD_DIR=/app/uploads
+      - SQLITE_DB_PATH=/app/data/audit.db
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+      - ./uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/api/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
