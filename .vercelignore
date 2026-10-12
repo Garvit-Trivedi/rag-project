@@ -1,0 +1,15 @@
+venv/
+.venv/
+.env
+.git/
+data/
+uploads/
+docs/
+bruno/
+*.ipynb
+__pycache__/
+*.pyc
+*.md
+Dockerfile
+docker-compose.yml
+render.yaml

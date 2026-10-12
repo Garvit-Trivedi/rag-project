@@ -1,3 +1,4 @@
+import os
 import time
 from pinecone import Pinecone , ServerlessSpec
 from langchain_openai import OpenAIEmbeddings
@@ -49,8 +50,16 @@ def get_embeddings():
     if _embeddings is None:
         model_name = (settings.embedding_model or "").lower()
         if "all-minilm" in model_name:
-            from langchain_huggingface import HuggingFaceEmbeddings
-            _embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
+            try:
+                from langchain_community.embeddings.fastembed import FastEmbedEmbeddings
+                cache_dir = "/tmp/fastembed_cache" if os.getenv("VERCEL") else None
+                _embeddings = FastEmbedEmbeddings(
+                    model_name="sentence-transformers/all-MiniLM-L6-v2",
+                    cache_dir=cache_dir,
+                )
+            except (ImportError, Exception):
+                from langchain_huggingface import HuggingFaceEmbeddings
+                _embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
         else:
             if not settings.openai_api_key:
                 raise RuntimeError("OPENAI_API_KEY is missing for OpenAI embeddings")
