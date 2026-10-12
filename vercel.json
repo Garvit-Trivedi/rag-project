@@ -4,7 +4,7 @@
     "app": {
       "root": ".",
       "framework": "fastapi",
-      "entrypoint": "app.main:app",
+      "entrypoint": "main:app",
       "bindings": [
         {
           "type": "service",
