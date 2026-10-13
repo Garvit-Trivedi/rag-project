@@ -1,5 +1,7 @@
+import time
 from pathlib import Path
 from fastapi import FastAPI, Request
+from starlette.middleware.base import BaseHTTPMiddleware
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -49,14 +51,34 @@ Autonomous, self-corrective Retrieval-Augmented Generation (RAG) service.
     redoc_url="/redoc",
 )
 
+# ---------------------------------------------------------------------------
+# No-cache middleware for static assets (prevents stale CSS/JS on deploy)
+# ---------------------------------------------------------------------------
+class NoCacheStaticMiddleware(BaseHTTPMiddleware):
+    async def dispatch(self, request, call_next):
+        response = await call_next(request)
+        if request.url.path.startswith("/static/"):
+            response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+            response.headers["Pragma"] = "no-cache"
+            response.headers["Expires"] = "0"
+        return response
+
+app.add_middleware(NoCacheStaticMiddleware)
 app.include_router(router)
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 
+# Timestamp used for cache-busting static file URLs
+_CACHE_BUST = str(int(time.time()))
+
 
 @app.get("/", response_class=HTMLResponse, include_in_schema=False)
 def home(request: Request):
-    return templates.TemplateResponse("index.html", {"request": request, "app_name": settings.app_name})
+    return templates.TemplateResponse("index.html", {
+        "request": request,
+        "app_name": settings.app_name,
+        "cache_bust": _CACHE_BUST,
+    })
 
 
 @app.get("/scalar", include_in_schema=False, response_class=HTMLResponse)
