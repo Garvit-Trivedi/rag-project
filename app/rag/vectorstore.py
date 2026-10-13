@@ -50,16 +50,27 @@ def get_embeddings():
     if _embeddings is None:
         model_name = (settings.embedding_model or "").lower()
         if "all-minilm" in model_name:
+            # Use HuggingFace Inference API (free, no local model download)
+            # This avoids pulling in onnxruntime (~200MB) which breaks Vercel
             try:
-                from langchain_community.embeddings.fastembed import FastEmbedEmbeddings
-                cache_dir = "/tmp/fastembed_cache" if os.getenv("VERCEL") else None
-                _embeddings = FastEmbedEmbeddings(
+                from langchain_community.embeddings import HuggingFaceInferenceAPIEmbeddings
+                hf_token = os.getenv("HUGGINGFACEHUB_API_TOKEN", "")
+                _embeddings = HuggingFaceInferenceAPIEmbeddings(
+                    api_key=hf_token,
                     model_name="sentence-transformers/all-MiniLM-L6-v2",
-                    cache_dir=cache_dir,
                 )
             except (ImportError, Exception):
-                from langchain_huggingface import HuggingFaceEmbeddings
-                _embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
+                # Local fallback for development (uses fastembed if installed)
+                try:
+                    from langchain_community.embeddings.fastembed import FastEmbedEmbeddings
+                    cache_dir = "/tmp/fastembed_cache" if os.getenv("VERCEL") else None
+                    _embeddings = FastEmbedEmbeddings(
+                        model_name="sentence-transformers/all-MiniLM-L6-v2",
+                        cache_dir=cache_dir,
+                    )
+                except (ImportError, Exception):
+                    from langchain_huggingface import HuggingFaceEmbeddings
+                    _embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
         else:
             if not settings.openai_api_key:
                 raise RuntimeError("OPENAI_API_KEY is missing for OpenAI embeddings")
