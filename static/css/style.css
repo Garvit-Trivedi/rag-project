@@ -51,12 +51,18 @@
   box-sizing: border-box;
 }
 
+html {
+  height: 100dvh;
+  overflow: hidden;
+}
+
 body {
   margin: 0;
+  height: 100dvh;
+  overflow: hidden;
   font-family: var(--font-sans);
   background: var(--bg-dark);
   color: var(--text-main);
-  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -66,8 +72,7 @@ body {
 
 .shell {
   min-height: 100vh;
-  display: grid;
-  grid-template-columns: 290px 1fr 340px;
+  position: relative;
   background: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.04) 0%, transparent 60%),
               radial-gradient(circle at 100% 50%, rgba(6, 182, 212, 0.03) 0%, transparent 50%),
               var(--bg-dark);
@@ -85,6 +90,14 @@ body {
   flex-direction: column;
   justify-content: space-between;
   gap: 24px;
+  /* Fixed left sidebar */
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 290px;
+  height: 100vh;
+  overflow-y: auto;
+  z-index: 50;
 }
 
 .brand-row {
@@ -297,6 +310,11 @@ body {
   flex-direction: column;
   min-width: 0;
   position: relative;
+  /* Push content between the two fixed sidebars */
+  margin-left: 290px;
+  margin-right: 340px;
+  height: 100vh;
+  overflow: hidden;
 }
 
 /* Topbar */
@@ -398,9 +416,10 @@ body {
 .tech-dot.pinecone { background: var(--cyan-400); box-shadow: 0 0 6px var(--cyan-400); }
 .tech-dot.hf { background: var(--indigo-400); box-shadow: 0 0 6px var(--indigo-400); }
 
-/* Chat Area */
+/* Chat Area — the ONLY scrollable element */
 .chat-area {
   flex: 1;
+  min-height: 0; /* critical: lets flexbox shrink this below its content size */
   padding: 32px 10% 24px;
   overflow-y: auto;
   scroll-behavior: smooth;
@@ -944,6 +963,14 @@ body {
   padding: 28px 22px;
   display: flex;
   flex-direction: column;
+  /* Fixed right sidebar */
+  position: fixed;
+  right: 0;
+  top: 0;
+  width: 340px;
+  height: 100vh;
+  overflow-y: auto;
+  z-index: 50;
 }
 
 .trace-header {
